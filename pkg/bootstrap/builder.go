@@ -107,6 +107,11 @@ func (b *Builder) Build() (*probodconfig.FullConfig, error) {
 		return nil, err
 	}
 
+	microsoftAllowedTenantIDs, err := b.microsoftAllowedTenantIDs()
+	if err != nil {
+		return nil, err
+	}
+
 	cfg := &probodconfig.FullConfig{
 		Unit: probodconfig.UnitConfig{
 			Metrics: probodconfig.MetricsConfig{
@@ -186,10 +191,13 @@ func (b *Builder) Build() (*probodconfig.FullConfig, error) {
 					ClientSecret: b.resolver.getEnv("PROBOD_AUTH_GOOGLE_CLIENT_SECRET"),
 					Enabled:      b.resolver.getEnv("PROBOD_AUTH_GOOGLE_CLIENT_ID") != "" && b.resolver.getEnv("PROBOD_AUTH_GOOGLE_CLIENT_SECRET") != "",
 				},
-				Microsoft: probodconfig.OIDCProviderConfig{
-					ClientID:     b.resolver.getEnv("PROBOD_AUTH_MICROSOFT_CLIENT_ID"),
-					ClientSecret: b.resolver.getEnv("PROBOD_AUTH_MICROSOFT_CLIENT_SECRET"),
-					Enabled:      b.resolver.getEnv("PROBOD_AUTH_MICROSOFT_CLIENT_ID") != "" && b.resolver.getEnv("PROBOD_AUTH_MICROSOFT_CLIENT_SECRET") != "",
+				Microsoft: probodconfig.MicrosoftOIDCProviderConfig{
+					OIDCProviderConfig: probodconfig.OIDCProviderConfig{
+						ClientID:     b.resolver.getEnv("PROBOD_AUTH_MICROSOFT_CLIENT_ID"),
+						ClientSecret: b.resolver.getEnv("PROBOD_AUTH_MICROSOFT_CLIENT_SECRET"),
+						Enabled:      b.resolver.getEnv("PROBOD_AUTH_MICROSOFT_CLIENT_ID") != "" && b.resolver.getEnv("PROBOD_AUTH_MICROSOFT_CLIENT_SECRET") != "",
+					},
+					AllowedTenantIDs: microsoftAllowedTenantIDs,
 				},
 				OAuth2Server: probodconfig.OAuth2ServerConfig{
 					SigningKeys: []probodconfig.OAuth2SigningKeyConfig{{
@@ -1063,6 +1071,19 @@ func (b *Builder) buildLLMProviders() map[string]probodconfig.LLMProviderConfig 
 	}
 
 	return providers
+}
+
+// microsoftAllowedTenantIDs rejects a value that names no tenant: an empty
+// list lifts the restriction, which such a value does not ask for.
+func (b *Builder) microsoftAllowedTenantIDs() ([]string, error) {
+	raw := b.resolver.getEnv("PROBOD_AUTH_MICROSOFT_ALLOWED_TENANT_IDS")
+
+	tenantIDs := b.parseOriginsList(raw)
+	if len(tenantIDs) == 0 && strings.TrimSpace(raw) != "" {
+		return nil, fmt.Errorf("cannot parse PROBOD_AUTH_MICROSOFT_ALLOWED_TENANT_IDS: %q lists no tenant id", raw)
+	}
+
+	return tenantIDs, nil
 }
 
 func (b *Builder) parseOriginsList(s string) []string {

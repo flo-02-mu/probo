@@ -5854,6 +5854,10 @@
       "title": "Compte professionnel requis",
       "description": "Les comptes Google et Microsoft personnels ne peuvent pas être utilisés pour se connecter. Veuillez utiliser votre compte professionnel ou scolaire à la place."
     },
+    "organizationNotAllowed": {
+      "title": "Organisation non autorisée",
+      "description": "Votre organisation Microsoft n’est pas autorisée à se connecter ici. Utilisez un autre compte ou une autre méthode de connexion, ou contactez votre administrateur."
+    },
     "emailNotVerified": {
       "title": "E-mail non vérifié",
       "description": "Votre adresse e-mail n’est pas vérifiée auprès du fournisseur d’identité. Veuillez la vérifier, puis réessayer de vous connecter."

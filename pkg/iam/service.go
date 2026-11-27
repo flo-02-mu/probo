@@ -109,7 +109,7 @@ type (
 		SCIMBridgeSyncInterval         time.Duration
 		SCIMBridgePollInterval         time.Duration
 		GoogleOIDC                     oidc.ProviderConfig
-		MicrosoftOIDC                  oidc.ProviderConfig
+		MicrosoftOIDC                  oidc.MicrosoftProviderConfig
 		OAuth2ServerKeyRing            *jose.KeyRing
 		OAuth2ServerOptions            []oauth2.Option
 		OAuth2ScopeRegistry            *oauth2scope.Registry
@@ -198,13 +198,18 @@ func NewService(
 
 	svc.SAMLService = samlService
 
-	svc.OIDCService = oidc.NewService(
+	oidcService, err := oidc.NewService(
 		svc.pg,
 		svc.baseURL,
 		cfg.GoogleOIDC,
 		cfg.MicrosoftOIDC,
 		cfg.Logger,
 	)
+	if err != nil {
+		return nil, fmt.Errorf("cannot create OIDC service: %w", err)
+	}
+
+	svc.OIDCService = oidcService
 
 	svc.SCIMService = scim.NewService(
 		svc.pg,

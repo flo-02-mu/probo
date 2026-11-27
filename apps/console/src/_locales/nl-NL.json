@@ -5842,6 +5842,10 @@
       "title": "Zakelijk account vereist",
       "description": "Persoonlijke Google- en Microsoft-accounts kunnen niet worden gebruikt om in te loggen. Gebruik in plaats daarvan uw werk- of schoolaccount."
     },
+    "organizationNotAllowed": {
+      "title": "Organisatie niet toegestaan",
+      "description": "Uw Microsoft-organisatie mag hier niet inloggen. Gebruik een ander account of een andere inlogmethode, of neem contact op met uw beheerder."
+    },
     "emailNotVerified": {
       "title": "E-mail niet geverifieerd",
       "description": "Uw e-mailadres is niet geverifieerd bij de identity provider. Verifieer dit en probeer opnieuw in te loggen."

@@ -104,6 +104,18 @@ func (e ErrEmailNotVerified) Error() string {
 	return "cannot authenticate: email address is not verified by the OIDC provider"
 }
 
+type ErrTenantNotAllowed struct {
+	TenantID string
+}
+
+func NewTenantNotAllowedError(tenantID string) error {
+	return &ErrTenantNotAllowed{TenantID: tenantID}
+}
+
+func (e ErrTenantNotAllowed) Error() string {
+	return fmt.Sprintf("cannot authenticate: tenant %q is not allowed", e.TenantID)
+}
+
 type ErrPersonalAccountNotAllowed struct{}
 
 func NewPersonalAccountNotAllowedError() error {

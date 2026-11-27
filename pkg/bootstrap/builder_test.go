@@ -903,6 +903,67 @@ func TestBuilder_Build_GitHubAppConnector(t *testing.T) {
 	assert.Equal(t, "private-key", raw.PrivateKey)
 }
 
+func TestBuilder_Build_MicrosoftAllowedTenantIDs(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name  string
+		value string
+		want  []string
+	}{
+		{name: "unset"},
+		{name: "blank", value: "  "},
+		{name: "one", value: "tenant-a", want: []string{"tenant-a"}},
+		{name: "several", value: " tenant-a, tenant-b ,", want: []string{"tenant-a", "tenant-b"}},
+	}
+
+	for _, tt := range tests {
+		t.Run(
+			tt.name,
+			func(t *testing.T) {
+				t.Parallel()
+
+				env := requiredEnv()
+				env["PROBOD_AUTH_MICROSOFT_ALLOWED_TENANT_IDS"] = tt.value
+
+				b := NewBuilder(NewResolver(mockEnv(env)))
+				b.samlCertificate = "test-cert"
+				b.samlPrivateKey = testSigningKeyPEM()
+
+				cfg, err := b.Build()
+				require.NoError(t, err)
+
+				assert.Equal(t, tt.want, cfg.Probod.Auth.Microsoft.AllowedTenantIDs)
+			},
+		)
+	}
+}
+
+func TestBuilder_Build_MicrosoftAllowedTenantIDsWithoutAnyID(t *testing.T) {
+	t.Parallel()
+
+	for _, value := range []string{",", `""`, " , "} {
+		t.Run(
+			value,
+			func(t *testing.T) {
+				t.Parallel()
+
+				env := requiredEnv()
+				env["PROBOD_AUTH_MICROSOFT_ALLOWED_TENANT_IDS"] = value
+
+				b := NewBuilder(NewResolver(mockEnv(env)))
+				b.samlCertificate = "test-cert"
+				b.samlPrivateKey = testSigningKeyPEM()
+
+				_, err := b.Build()
+
+				require.Error(t, err)
+				assert.Contains(t, err.Error(), "cannot parse PROBOD_AUTH_MICROSOFT_ALLOWED_TENANT_IDS")
+			},
+		)
+	}
+}
+
 func TestBuilder_Build_Microsoft365Connector(t *testing.T) {
 	env := requiredEnv()
 	env["PROBOD_CONNECTOR_MICROSOFT_365_CLIENT_ID"] = "ms365-client-id"

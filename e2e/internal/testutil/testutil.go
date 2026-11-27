@@ -72,6 +72,8 @@ type configOptions struct {
 	TrustHTTPAddr       string
 	TrustHTTPSAddr      string
 	EnableOIDC          bool
+	// MicrosoftAllowedTenantIDs applies only with EnableOIDC.
+	MicrosoftAllowedTenantIDs string
 }
 
 type switchableWriter struct {
@@ -463,6 +465,7 @@ func generateConfig(opts configOptions) (string, error) {
 		env["PROBOD_AUTH_GOOGLE_CLIENT_SECRET"] = "e2e-google-client-secret"
 		env["PROBOD_AUTH_MICROSOFT_CLIENT_ID"] = "e2e-microsoft-client-id"
 		env["PROBOD_AUTH_MICROSOFT_CLIENT_SECRET"] = "e2e-microsoft-client-secret"
+		env["PROBOD_AUTH_MICROSOFT_ALLOWED_TENANT_IDS"] = opts.MicrosoftAllowedTenantIDs
 	}
 
 	builder := bootstrap.NewBuilder(bootstrap.NewResolver(func(key string) string {

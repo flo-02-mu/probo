@@ -195,6 +195,17 @@ func (h *OIDCHandler) CallbackHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+		if tenantErr, ok := errors.AsType[*oidc.ErrTenantNotAllowed](err); ok {
+			h.logger.WarnCtx(
+				ctx,
+				"OIDC sign-in refused for a tenant that is not allowed",
+				log.String("tenant_id", tenantErr.TenantID),
+			)
+			h.redirectAuthError(w, r, authErrorTenantNotAllowed, continueURL)
+
+			return
+		}
+
 		if _, ok := errors.AsType[*oidc.ErrEmailNotVerified](err); ok {
 			h.redirectAuthError(w, r, authErrorEmailNotVerified, continueURL)
 

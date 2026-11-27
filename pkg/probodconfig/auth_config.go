@@ -52,17 +52,17 @@ func ParseCookieSameSite(raw string) (CookieSameSite, error) {
 }
 
 type AuthConfig struct {
-	Cookie                              CookieConfig       `json:"cookie"`
-	Password                            PasswordConfig     `json:"password"`
-	DisableSignup                       bool               `json:"disable-signup"`
-	InvitationConfirmationTokenValidity int                `json:"invitation-confirmation-token-validity"`
-	PasswordResetTokenValidity          int                `json:"password-reset-token-validity"`
-	MagicLinkTokenValidity              int                `json:"magic-link-token-validity"`
-	EmailConfirmationTokenValidity      int                `json:"email-confirmation-token-validity"`
-	SAML                                SAMLConfig         `json:"saml"`
-	Google                              OIDCProviderConfig `json:"google,omitzero"`
-	Microsoft                           OIDCProviderConfig `json:"microsoft,omitzero"`
-	OAuth2Server                        OAuth2ServerConfig `json:"oauth2-server"`
+	Cookie                              CookieConfig                `json:"cookie"`
+	Password                            PasswordConfig              `json:"password"`
+	DisableSignup                       bool                        `json:"disable-signup"`
+	InvitationConfirmationTokenValidity int                         `json:"invitation-confirmation-token-validity"`
+	PasswordResetTokenValidity          int                         `json:"password-reset-token-validity"`
+	MagicLinkTokenValidity              int                         `json:"magic-link-token-validity"`
+	EmailConfirmationTokenValidity      int                         `json:"email-confirmation-token-validity"`
+	SAML                                SAMLConfig                  `json:"saml"`
+	Google                              OIDCProviderConfig          `json:"google,omitzero"`
+	Microsoft                           MicrosoftOIDCProviderConfig `json:"microsoft,omitzero"`
+	OAuth2Server                        OAuth2ServerConfig          `json:"oauth2-server"`
 }
 
 type OAuth2ServerConfig struct {

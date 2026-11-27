@@ -38,13 +38,27 @@ import (
 func newTestService(t *testing.T) *Service {
 	t.Helper()
 
-	return NewService(
+	return newTestServiceWithTenants(t)
+}
+
+func newTestServiceWithTenants(t *testing.T, allowedTenantIDs ...string) *Service {
+	t.Helper()
+
+	s, err := NewService(
 		nil,
 		"https://app.probo.test",
 		ProviderConfig{ClientID: "google-client", ClientSecret: "s", Enabled: true},
-		ProviderConfig{ClientID: "microsoft-client", ClientSecret: "s", Enabled: true},
+		MicrosoftProviderConfig{
+			ClientID:         "microsoft-client",
+			ClientSecret:     "s",
+			Enabled:          true,
+			AllowedTenantIDs: allowedTenantIDs,
+		},
 		log.NewLogger(),
 	)
+	require.NoError(t, err)
+
+	return s
 }
 
 // TestMicrosoftRequiresDomainOwnerVerified pins the nOAuth mitigation.

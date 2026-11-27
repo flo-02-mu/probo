@@ -26,6 +26,15 @@ type OIDCProviderConfig struct {
 	Enabled      bool   `json:"enabled,omitempty"`
 }
 
+// MicrosoftOIDCProviderConfig is the Microsoft sign-in configuration.
+type MicrosoftOIDCProviderConfig struct {
+	OIDCProviderConfig
+
+	// AllowedTenantIDs lists the Microsoft Entra tenants that may sign in.
+	// An empty list accepts every tenant.
+	AllowedTenantIDs []string `json:"allowed-tenant-ids,omitempty"`
+}
+
 func (c OIDCProviderConfig) IsZero() bool {
 	return c.ClientID == "" && c.ClientSecret == ""
 }
