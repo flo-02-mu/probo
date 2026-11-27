@@ -60,6 +60,15 @@ type (
 		Enabled      bool
 	}
 
+	// MicrosoftProviderConfig is the Microsoft sign-in configuration.
+	MicrosoftProviderConfig struct {
+		ProviderConfig
+
+		// AllowedTenantIDs lists the Microsoft Entra tenants that may sign
+		// in. An empty list accepts every tenant.
+		AllowedTenantIDs []string
+	}
+
 	providerInfo struct {
 		oauth2Config      oauth2.Config
 		jwksURL           string
@@ -75,6 +84,10 @@ type (
 		// requireEmailDomainOwnerVerified requires the "xms_edov"
 		// claim (nOAuth mitigation).
 		requireEmailDomainOwnerVerified bool
+
+		// allowedTenantIDs restricts sign-in to these Microsoft Entra
+		// tenants. Empty means no restriction.
+		allowedTenantIDs []string
 	}
 
 	UserInfo struct {
@@ -123,6 +136,9 @@ type (
 		EmailVerified any     `json:"email_verified"`
 		Name          string  `json:"name"`
 		HostedDomain  string  `json:"hd"`
+
+		// TenantID is Microsoft's "tid" claim.
+		TenantID string `json:"tid"`
 
 		// EmailDomainOwnerVerified is Microsoft's "xms_edov" domain-ownership claim.
 		EmailDomainOwnerVerified any `json:"xms_edov"`
@@ -176,6 +192,10 @@ func validateIDTokenClaims(info *providerInfo, claims *idTokenClaims, allowPerso
 		return NewPersonalAccountNotAllowedError()
 	}
 
+	if len(info.allowedTenantIDs) > 0 && !isFromAllowedTenant(info.allowedTenantIDs, claims) {
+		return NewTenantNotAllowedError(claims.TenantID)
+	}
+
 	if !info.trustProviderEmail && !claims.isEmailVerified() {
 		return NewEmailNotVerifiedError()
 	}
@@ -192,19 +212,11 @@ var (
 		AuthURL:  "https://accounts.google.com/o/oauth2/v2/auth",
 		TokenURL: "https://oauth2.googleapis.com/token",
 	}
-
-	microsoftEndpoint = oauth2.Endpoint{
-		AuthURL:   "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
-		TokenURL:  "https://login.microsoftonline.com/common/oauth2/v2.0/token",
-		AuthStyle: oauth2.AuthStyleInParams,
-	}
 )
 
 const (
-	googleJWKSURL             = "https://www.googleapis.com/oauth2/v3/certs"
-	microsoftJWKSURL          = "https://login.microsoftonline.com/common/discovery/v2.0/keys"
-	microsoftConsumerTenantID = "9188040d-6c67-4c5b-b112-36a304b66dad"
-	jwksCacheTTL              = 1 * time.Hour
+	googleJWKSURL = "https://www.googleapis.com/oauth2/v3/certs"
+	jwksCacheTTL  = 1 * time.Hour
 
 	// LoginAttemptTTL is how long a pending OIDC login can be finished.
 	LoginAttemptTTL = 10 * time.Minute
@@ -214,9 +226,14 @@ func NewService(
 	pgClient *pg.Client,
 	baseURL string,
 	google ProviderConfig,
-	microsoft ProviderConfig,
+	microsoft MicrosoftProviderConfig,
 	logger *log.Logger,
-) *Service {
+) (*Service, error) {
+	allowedTenantIDs, err := parseMicrosoftTenantIDs(microsoft.AllowedTenantIDs)
+	if err != nil {
+		return nil, fmt.Errorf("cannot parse microsoft allowed tenant ids: %w", err)
+	}
+
 	s := &Service{
 		pg:         pgClient,
 		baseURL:    baseURL,
@@ -249,15 +266,18 @@ func NewService(
 	}
 
 	if microsoft.Enabled {
+		authority := microsoftAuthority(allowedTenantIDs)
+
 		s.providers[coredata.OIDCProviderMicrosoft] = &providerInfo{
 			oauth2Config: oauth2.Config{
 				ClientID:     microsoft.ClientID,
 				ClientSecret: microsoft.ClientSecret,
-				Endpoint:     microsoftEndpoint,
+				Endpoint:     microsoftEndpoint(authority),
 				RedirectURL:  baseURL + "/api/connect/v1/oidc/microsoft/callback",
 				Scopes:       []string{"openid", "email", "profile"},
 			},
-			jwksURL: microsoftJWKSURL,
+			jwksURL:          microsoftJWKSURL(authority),
+			allowedTenantIDs: allowedTenantIDs,
 			// Microsoft never emits email_verified; nOAuth is
 			// mitigated by the required xms_edov claim below.
 			trustProviderEmail:              true,
@@ -277,7 +297,7 @@ func NewService(
 		}
 	}
 
-	return s
+	return s, nil
 }
 
 func (s *Service) Run(ctx context.Context) error {
