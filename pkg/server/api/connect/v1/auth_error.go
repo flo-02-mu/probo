@@ -33,6 +33,7 @@ import (
 
 const (
 	authErrorPersonalAccountNotAllowed = "personal_account_not_allowed"
+	authErrorTenantNotAllowed          = "tenant_not_allowed"
 	authErrorEmailNotVerified          = "email_not_verified"
 	authErrorInvalidState              = "invalid_state"
 	authErrorAuthenticationFailed      = "authentication_failed"

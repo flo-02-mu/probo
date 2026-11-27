@@ -752,10 +752,13 @@ func (impl *Implm) Run(
 				ClientSecret: impl.cfg.Auth.Google.ClientSecret,
 				Enabled:      impl.cfg.Auth.Google.Enabled,
 			},
-			MicrosoftOIDC: oidc.ProviderConfig{
-				ClientID:     impl.cfg.Auth.Microsoft.ClientID,
-				ClientSecret: impl.cfg.Auth.Microsoft.ClientSecret,
-				Enabled:      impl.cfg.Auth.Microsoft.Enabled,
+			MicrosoftOIDC: oidc.MicrosoftProviderConfig{
+				ProviderConfig: oidc.ProviderConfig{
+					ClientID:     impl.cfg.Auth.Microsoft.ClientID,
+					ClientSecret: impl.cfg.Auth.Microsoft.ClientSecret,
+					Enabled:      impl.cfg.Auth.Microsoft.Enabled,
+				},
+				AllowedTenantIDs: impl.cfg.Auth.Microsoft.AllowedTenantIDs,
 			},
 			OAuth2ServerKeyRing: oauth2KeyRing,
 			OAuth2ServerOptions: oauth2ServerOptions(impl.cfg.Auth.OAuth2Server),
