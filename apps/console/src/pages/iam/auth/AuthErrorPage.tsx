@@ -39,6 +39,11 @@ function useAuthErrorContent(code: string | null): AuthErrorContent {
         title: t("authError.enterpriseAccountRequired.title"),
         description: t("authError.enterpriseAccountRequired.description"),
       };
+    case "tenant_not_allowed":
+      return {
+        title: t("authError.organizationNotAllowed.title"),
+        description: t("authError.organizationNotAllowed.description"),
+      };
     case "email_not_verified":
       return {
         title: t("authError.emailNotVerified.title"),
